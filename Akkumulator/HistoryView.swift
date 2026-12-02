@@ -58,6 +58,10 @@ struct HistoryView: View {
                         .disabled(selection.isEmpty)
                     Button("Export CSV…", systemImage: "square.and.arrow.up", action: exportCSV)
                 }
+                if metric == .health, let forecast = HealthForecast.date(samples) {
+                    Label(HealthForecast.text(forecast), systemImage: "chart.line.downtrend.xyaxis")
+                        .font(.callout).foregroundStyle(.secondary)
+                }
 
                 Chart {
                     ForEach(samples) { sample in

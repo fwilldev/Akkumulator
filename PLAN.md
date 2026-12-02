@@ -43,9 +43,8 @@ Reihenfolge nach Aufwand/Nutzen:
 - [x] F3 Weitere Benachrichtigungen: „voll“ bzw. „Ziel-% erreicht, abstecken“, Überhitzung (Schwelle in °C)
 - [x] F4 Menüleisten-Text wählbar: %, Restzeit, Watt, Temperatur
 - [x] F5 Live-Diagramm der laufenden Sitzung (Ladung, Leistung, Temperatur der letzten ~2 h, nur im Speicher)
-- [ ] F6 Gesundheitsprognose: lineare Regression über die History → voraussichtliches Datum für 80 %
-- [ ] F7 Shortcuts (App Intents): Ladung, Gesundheit, Zyklen von Mac/Geräten abfragen
-- [ ] F8 Akku-Bericht als PDF/PNG (`ImageRenderer`) zum Teilen, z. B. beim Gebrauchtverkauf
+- [x] F6 Gesundheitsprognose: lineare Regression über die History → voraussichtliches Datum für 80 %
+- [x] F8 Akku-Bericht als PDF/PNG (`ImageRenderer`) zum Teilen, z. B. beim Gebrauchtverkauf
 
 ### Phase F9 – Ladesteuerung (privilegierter Helper)
 - [ ] F9a Root-Daemon per `SMAppService.daemon`, XPC-Schnittstelle, nur Apple Silicon; SMC-Schlüssel `CHTE`/`CH0B`/`CH0C` (Laden aus), `CHIE`/`CH0I` (Adapter aus) je nach Firmware
@@ -59,5 +58,5 @@ Reihenfolge nach Aufwand/Nutzen:
 - [ ] R3 `release.sh` aktualisiert den Cask automatisch (Version + sha256, Commit + Push in den Tap); README: `brew install --cask fwilldev/tap/akkumulator`
 
 ## Bewusst weggelassen (Runde 2)
-- Ladesitzungs-Log, Energie pro App, Widgets: von Fabian gestrichen (02.12.2026).
+- Ladesitzungs-Log, Energie pro App, Widgets, Shortcuts (F7): von Fabian gestrichen (02.12.2026).
 - CLI, Lüfter, SSD-Statistik, Themes: nicht akkubezogen oder kaum gefragt.

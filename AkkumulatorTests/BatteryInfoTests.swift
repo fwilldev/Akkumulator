@@ -142,6 +142,28 @@ struct BatteryInfoTests {
         #expect(info(16777216, charging: true).holdReason == nil)
     }
 
+    @MainActor @Test func writesReportPDF() throws {
+        let info = BatteryInfo(id: "C02TEST", name: "Test Mac", model: "Mac15,3", kind: .mac,
+                               registry: ["CycleCount": 120, "DesignCapacity": 5000, "FullChargeCapacity": 4500, "CurrentCapacity": 50, "MaxCapacity": 100])
+        let url = FileManager.default.temporaryDirectory.appending(path: "report-\(UUID()).pdf")
+        defer { try? FileManager.default.removeItem(at: url) }
+        #expect(BatteryReport(info: info, samples: [], tempUnit: .celsius).writePDF(to: url))
+        let data = try Data(contentsOf: url)
+        #expect(data.starts(with: Data("%PDF".utf8)) && data.count > 2000)
+    }
+
+    @Test func forecastsHealth() {
+        let start = Date(timeIntervalSince1970: 1_700_000_000)
+        let day = 86400.0
+        // 1 % per 30 days from 90 %: reaches 80 % after 300 days.
+        let points = (0..<10).map { (date: start.addingTimeInterval(Double($0) * 30 * day), health: 0.9 - Double($0) * 0.01) }
+        let date = HealthForecast.date(points)!
+        #expect(abs(date.timeIntervalSince(start) / day - 300) < 1)
+        #expect(HealthForecast.date(points.map { ($0.date, 0.9) }) == nil)
+        #expect(HealthForecast.date(Array(points.prefix(3))) == nil)
+        #expect(HealthForecast.date(points.map { ($0.date, $0.health - 0.2) }) == nil)
+    }
+
     @Test func estimatesTimeRemaining() {
         #expect(BatteryInfo.estimateMinutes(charging: false, current: 3000, full: 5000, milliamps: -1500) == 120)
         #expect(BatteryInfo.estimateMinutes(charging: true, current: 3000, full: 5000, milliamps: 2000) == 60)

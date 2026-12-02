@@ -152,6 +152,8 @@ private struct DeviceDetail: View {
     @State private var tab = Tab.overview
     @State private var opened: Set<Tab> = []
     @State private var justSaved = false
+    @Environment(\.modelContext) private var context
+    @AppStorage(Defaults.temperatureUnit) private var tempUnit = TemperatureUnit.celsius
 
     var body: some View {
         let info = store.live(id)
@@ -198,6 +200,14 @@ private struct DeviceDetail: View {
                         guard justSaved, (try? await Task.sleep(for: .seconds(1.5))) != nil else { return }
                         withAnimation { justSaved = false }
                     }
+                }
+                ToolbarItem {
+                    Button("Export Report…", systemImage: "doc.richtext") {
+                        let id = id
+                        let samples = (try? context.fetch(FetchDescriptor<BatterySample>(predicate: #Predicate { $0.deviceID == id }, sortBy: [SortDescriptor(\.date)]))) ?? []
+                        BatteryReport(info: info, samples: samples, tempUnit: tempUnit).export()
+                    }
+                    .help("Save a PDF with this battery's state and history")
                 }
             }
         }
