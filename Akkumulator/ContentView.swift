@@ -1,3 +1,4 @@
+import Charts
 import SwiftData
 import SwiftUI
 
@@ -226,6 +227,7 @@ private struct TabPage: View, Equatable {
 
 private struct OverviewView: View {
     let info: BatteryInfo
+    @Environment(BatteryStore.self) private var store
     @AppStorage(Defaults.temperatureUnit) private var tempUnit = TemperatureUnit.celsius
     @Environment(\.accessibilityReduceMotion) private var reduceMotion
 
@@ -282,8 +284,62 @@ private struct OverviewView: View {
                         Tile(title: info.isCharging == true ? "Time to Full" : "Time Remaining", symbol: "hourglass", value: formatMinutes(minutes))
                     }
                 }
+
+                if let points = store.recent[info.id], points.count > 1 {
+                    RecentChart(points: points)
+                }
             }
             .padding(24)
+        }
+    }
+}
+
+private struct RecentChart: View {
+    enum Metric: String, CaseIterable { case charge = "Charge", power = "Power", temperature = "Temperature" }
+
+    let points: [LivePoint]
+    @State private var metric = Metric.charge
+    @AppStorage(Defaults.temperatureUnit) private var tempUnit = TemperatureUnit.celsius
+
+    var body: some View {
+        VStack(alignment: .leading, spacing: 8) {
+            HStack {
+                Text("Last 2 Hours").font(.headline)
+                Spacer()
+                Picker("Metric", selection: $metric) {
+                    ForEach(Metric.allCases, id: \.self) { Text(LocalizedStringKey($0.rawValue)) }
+                }
+                .pickerStyle(.segmented)
+                .labelsHidden()
+                .fixedSize()
+            }
+            Chart(points) { point in
+                if let value = value(point) {
+                    LineMark(x: .value("Time", point.date), y: .value(metric.rawValue, value))
+                        .interpolationMethod(.monotone)
+                }
+            }
+            .chartYScale(domain: .automatic(includesZero: metric != .temperature))
+            .chartYAxisLabel(unit)
+            .frame(height: 160)
+        }
+        .padding(12)
+        .background(.background.secondary, in: .rect(cornerRadius: 10))
+    }
+
+    private func value(_ point: LivePoint) -> Double? {
+        switch metric {
+        case .charge: point.percent.map(Double.init)
+        case .power: point.watts
+        case .temperature: point.temperature.map(tempUnit.convert)
+        }
+    }
+
+    private var unit: String {
+        switch metric {
+        case .charge: "%"
+        case .power: "W"
+        case .temperature: tempUnit.symbol
         }
     }
 }

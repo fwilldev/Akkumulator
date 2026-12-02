@@ -42,7 +42,7 @@ Reihenfolge nach Aufwand/Nutzen:
 - [x] F2 Warum lädt er nicht? `ChargerData.NotChargingReason`/`SlowChargingReason` lesbar anzeigen (z. B. Ladelimit von macOS 26.4, Temperatur)
 - [x] F3 Weitere Benachrichtigungen: „voll“ bzw. „Ziel-% erreicht, abstecken“, Überhitzung (Schwelle in °C)
 - [x] F4 Menüleisten-Text wählbar: %, Restzeit, Watt, Temperatur
-- [ ] F5 Live-Diagramm der laufenden Sitzung (Ladung, Leistung, Temperatur der letzten ~2 h, nur im Speicher)
+- [x] F5 Live-Diagramm der laufenden Sitzung (Ladung, Leistung, Temperatur der letzten ~2 h, nur im Speicher)
 - [ ] F6 Gesundheitsprognose: lineare Regression über die History → voraussichtliches Datum für 80 %
 - [ ] F7 Shortcuts (App Intents): Ladung, Gesundheit, Zyklen von Mac/Geräten abfragen
 - [ ] F8 Akku-Bericht als PDF/PNG (`ImageRenderer`) zum Teilen, z. B. beim Gebrauchtverkauf

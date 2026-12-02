@@ -57,8 +57,18 @@ enum Defaults {
     }
 }
 
+struct LivePoint: Identifiable {
+    var date: Date
+    var percent: Int?
+    var watts: Double?
+    var temperature: Double?
+    var id: Date { date }
+}
+
 @Observable final class BatteryStore {
     var mac: BatteryInfo?
+    /// Readings of the last two hours per device, kept in memory only.
+    var recent: [String: [LivePoint]] = [:]
     var devices: [String: BatteryInfo] = [:]
     var accessories: [Accessory] = []
     /// Connected devices that couldn't be read yet (e.g. not trusted), keyed by UDID.
@@ -147,6 +157,8 @@ enum Defaults {
     }
 
     private func didRead(_ info: BatteryInfo) {
+        recent[info.id, default: []].append(LivePoint(date: info.updated, percent: info.chargePercent, watts: info.batteryWatts, temperature: info.temperature))
+        recent[info.id]?.removeAll { $0.date < .now.addingTimeInterval(-2 * 3600) }
         autoSnapshot(info)
         checkAlert(info)
     }
