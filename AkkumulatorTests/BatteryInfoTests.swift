@@ -39,7 +39,7 @@ struct BatteryInfoTests {
         #expect(info.temperature == 29.09)
         #expect(info.amperage == -1520)
         #expect(info.batteryWatts! < -18.4 && info.batteryWatts! > -18.5)
-        #expect(info.timeRemaining == nil)
+        #expect(info.timeRemaining == 154)
         #expect(info.cellVoltages == [4050, 4051, 4050])
         #expect(info.cellQmax == [5676, 5674, 5663])
         #expect(info.operatingHours == 40008)
@@ -127,6 +127,13 @@ struct BatteryInfoTests {
         #expect(!info.cellVoltages.isEmpty)
         #expect(info.fullChargeCapacity ?? 0 > 0)
         #expect((0...100).contains(info.chargePercent ?? -1))
+    }
+    @Test func estimatesTimeRemaining() {
+        #expect(BatteryInfo.estimateMinutes(charging: false, current: 3000, full: 5000, milliamps: -1500) == 120)
+        #expect(BatteryInfo.estimateMinutes(charging: true, current: 3000, full: 5000, milliamps: 2000) == 60)
+        #expect(BatteryInfo.estimateMinutes(charging: true, current: 3000, full: 5000, milliamps: -200) == nil)
+        #expect(BatteryInfo.estimateMinutes(charging: true, current: 5000, full: 5000, milliamps: 100) == nil)
+        #expect(BatteryInfo.estimateMinutes(charging: false, current: 3000, full: 5000, milliamps: nil) == nil)
     }
 }
 

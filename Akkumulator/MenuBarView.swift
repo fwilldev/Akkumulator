@@ -73,7 +73,7 @@ private struct MenuDeviceRow: View {
                     item("Capacity", format(info.fullChargeCapacity, "mAh"))
                 }
             }
-            Text(info.statusText).font(.caption).foregroundStyle(.secondary)
+            Text(info.statusLine).font(.caption).foregroundStyle(.secondary)
         }
     }
 

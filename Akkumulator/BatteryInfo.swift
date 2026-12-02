@@ -117,7 +117,13 @@ nonisolated extension BatteryInfo {
         isCharging = r.bool("IsCharging")
         externalConnected = r.bool("ExternalConnected")
         fullyCharged = r.bool("FullyCharged")
-        timeRemaining = r.int("TimeRemaining").flatMap { $0 == 65535 ? nil : $0 }
+        // Gauges report 65535 while still averaging; iOS gauges often report nothing, so fall back to the averaged current.
+        let reported = [r.int(isCharging == true ? "AvgTimeToFull" : "AvgTimeToEmpty"), r.int("TimeRemaining")]
+            .compactMap(\.self).first { $0 > 0 && $0 < 65535 }
+        if isCharging == true || externalConnected != true {
+            timeRemaining = reported ?? Self.estimateMinutes(charging: isCharging == true, current: currentCapacity,
+                                                             full: fullChargeCapacity, milliamps: r.int("Amperage") ?? amperage)
+        }
 
         batterySerial = r.string("Serial")
         batteryModel = r.string("DeviceName")
@@ -156,6 +162,13 @@ nonisolated extension BatteryInfo {
             raw += Self.flatten(child, prefix: "\(kind)\(counts[kind, default: 0]).")
             counts[kind, default: 0] += 1
         }
+    }
+
+    /// Minutes to full (charging) or empty at a constant current. Ignores the slower final charging phase, so it runs short near 100 %.
+    static func estimateMinutes(charging: Bool, current: Int?, full: Int?, milliamps: Int?) -> Int? {
+        guard let current, let full, let milliamps, milliamps != 0, (milliamps > 0) == charging else { return nil }
+        let remaining = charging ? full - current : current
+        return remaining > 0 ? Int((Double(remaining) / Double(abs(milliamps)) * 60).rounded()) : nil
     }
 
     /// Smart Battery Spec packs the date as (year-1980)<<9 | month<<5 | day. Apple Silicon gauges reuse the key for

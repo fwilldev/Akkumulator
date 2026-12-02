@@ -278,8 +278,8 @@ private struct OverviewView: View {
                     if let hours = info.operatingHours {
                         Tile(title: "Operating Time", symbol: "clock", value: formatHours(hours))
                     }
-                    if let minutes = info.timeRemaining, minutes > 0 {
-                        Tile(title: info.isCharging == true ? "Time to Full" : "Time Remaining", symbol: "hourglass", value: formatHours(minutes / 60, minutes: minutes % 60))
+                    if let minutes = info.timeRemaining {
+                        Tile(title: info.isCharging == true ? "Time to Full" : "Time Remaining", symbol: "hourglass", value: formatMinutes(minutes))
                     }
                 }
             }
@@ -311,6 +311,7 @@ private struct DetailsView: View {
                 row("Battery power", format(watts: info.batteryWatts))
                 row("System power input", info.systemPowerIn.map { format(watts: Double($0) / 1000) })
                 row("Temperature", format(info.temperature, tempUnit))
+                row(info.isCharging == true ? "Time to Full" : "Time Remaining", info.timeRemaining.map(formatMinutes))
             }
             if !info.cellVoltages.isEmpty {
                 Section("Cells") {
@@ -533,6 +534,13 @@ extension BatteryInfo {
         }
     }
 
+    /// Status plus time left, e.g. "Charging · 1h 20m to full".
+    var statusLine: String {
+        guard let minutes = timeRemaining else { return statusText }
+        let time = isCharging == true ? String(localized: "\(formatMinutes(minutes)) to full") : String(localized: "\(formatMinutes(minutes)) left")
+        return statusText + " · " + time
+    }
+
     var statusText: String {
         if isCharging == true { return String(localized: "Charging") }
         if fullyCharged == true { return String(localized: "Fully charged") }
@@ -568,6 +576,8 @@ func format(_ celsius: Double?, _ unit: TemperatureUnit) -> String {
 func format(watts: Double?) -> String {
     watts.map { $0.formatted(.number.precision(.fractionLength(1))) + " W" } ?? "–"
 }
+
+func formatMinutes(_ minutes: Int) -> String { formatHours(minutes / 60, minutes: minutes % 60) }
 
 func formatHours(_ hours: Int, minutes: Int? = nil) -> String {
     let formatter = DateComponentsFormatter()
