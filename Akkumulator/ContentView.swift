@@ -312,6 +312,12 @@ private struct DetailsView: View {
                 row("System power input", info.systemPowerIn.map { format(watts: Double($0) / 1000) })
                 row("Temperature", format(info.temperature, tempUnit))
                 row(info.isCharging == true ? "Time to Full" : "Time Remaining", info.timeRemaining.map(formatMinutes))
+                if case .unknown(let bits) = info.holdReason {
+                    row("Not charging reason", "0x" + String(bits, radix: 16, uppercase: true))
+                }
+                if info.isCharging == true, let slow = info.slowChargingReason, slow != 0 {
+                    row("Charging slowly", info.thermallyLimited == true ? String(localized: "Temperature") : "0x" + String(slow, radix: 16, uppercase: true))
+                }
             }
             if !info.cellVoltages.isEmpty {
                 Section("Cells") {
@@ -544,6 +550,11 @@ extension BatteryInfo {
     var statusText: String {
         if isCharging == true { return String(localized: "Charging") }
         if fullyCharged == true { return String(localized: "Fully charged") }
+        switch holdReason {
+        case .chargeLimit: return String(localized: "Held at charge limit")
+        case .tooWarm: return String(localized: "Charging paused, battery too warm")
+        case .unknown, nil: break
+        }
         if externalConnected == true { return String(localized: "On power adapter, not charging") }
         return String(localized: "On battery")
     }

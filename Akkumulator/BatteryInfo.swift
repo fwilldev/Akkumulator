@@ -41,6 +41,9 @@ nonisolated struct BatteryInfo: Sendable, Equatable, Identifiable {
     var externalConnected: Bool?
     var fullyCharged: Bool?
     var timeRemaining: Int?
+    var notChargingReason: Int?
+    var slowChargingReason: Int?
+    var thermallyLimited: Bool?
 
     var batterySerial: String?
     var batteryModel: String?
@@ -125,6 +128,11 @@ nonisolated extension BatteryInfo {
                                                              full: fullChargeCapacity, milliamps: r.int("Amperage") ?? amperage)
         }
 
+        let charger = r.dict("ChargerData")
+        notChargingReason = (charger["NotChargingReason"] as? NSNumber)?.intValue
+        slowChargingReason = (charger["SlowChargingReason"] as? NSNumber)?.intValue
+        thermallyLimited = (charger["TimeChargingThermallyLimited"] as? NSNumber).map { $0.intValue != 0 }
+
         batterySerial = r.string("Serial")
         batteryModel = r.string("DeviceName")
         manufacturer = r.string("Manufacturer")
@@ -162,6 +170,18 @@ nonisolated extension BatteryInfo {
             raw += Self.flatten(child, prefix: "\(kind)\(counts[kind, default: 0]).")
             counts[kind, default: 0] += 1
         }
+    }
+
+    enum HoldReason: Equatable { case chargeLimit, tooWarm, unknown(Int) }
+
+    /// Why the charger holds off while on power. Apple doesn't document the NotChargingReason bits;
+    /// 24 (charge limit) and 4 (JEITA temperature cutoff) are reverse-engineered, 7 just means no adapter.
+    var holdReason: HoldReason? {
+        guard externalConnected == true, isCharging != true, fullyCharged != true,
+              let bits = notChargingReason.map({ $0 & ~(1 << 7) }), bits != 0 else { return nil }
+        if bits & (1 << 24) != 0 { return .chargeLimit }
+        if bits & (1 << 4) != 0 { return .tooWarm }
+        return .unknown(bits)
     }
 
     /// Minutes to full (charging) or empty at a constant current. Ignores the slower final charging phase, so it runs short near 100 %.

@@ -128,6 +128,20 @@ struct BatteryInfoTests {
         #expect(info.fullChargeCapacity ?? 0 > 0)
         #expect((0...100).contains(info.chargePercent ?? -1))
     }
+    @Test func decodesHoldReason() {
+        func info(_ reason: Int, external: Bool = true, charging: Bool = false) -> BatteryInfo {
+            BatteryInfo(id: "m", name: "M", model: "M", kind: .mac, registry: [
+                "ExternalConnected": external, "IsCharging": charging, "ChargerData": ["NotChargingReason": reason],
+            ])
+        }
+        #expect(info(16777216).holdReason == .chargeLimit)
+        #expect(info(16).holdReason == .tooWarm)
+        #expect(info(0x200).holdReason == .unknown(0x200))
+        #expect(info(0).holdReason == nil)
+        #expect(info(128, external: false).holdReason == nil)
+        #expect(info(16777216, charging: true).holdReason == nil)
+    }
+
     @Test func estimatesTimeRemaining() {
         #expect(BatteryInfo.estimateMinutes(charging: false, current: 3000, full: 5000, milliamps: -1500) == 120)
         #expect(BatteryInfo.estimateMinutes(charging: true, current: 3000, full: 5000, milliamps: 2000) == 60)
