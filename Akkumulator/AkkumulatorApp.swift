@@ -9,6 +9,7 @@ struct AkkumulatorApp: App {
     @State private var store: BatteryStore
     private let updater: SPUStandardUpdaterController
     @AppStorage(Defaults.menuBarItem) private var menuBarItem = MenuBarItem.off
+    @AppStorage(Defaults.temperatureUnit) private var tempUnit = TemperatureUnit.celsius
 
     init() {
         Defaults.register()
@@ -38,8 +39,8 @@ struct AkkumulatorApp: App {
                 .environment(store)
                 .modelContainer(container)
         } label: {
-            if menuBarItem == .percent, let mac = store.mac {
-                Label(mac.chargePercent.map { "\($0) %" } ?? "–", systemImage: mac.batterySymbol)
+            if let mac = store.mac, let text = menuBarItem.text(mac, tempUnit) {
+                Label(text, systemImage: mac.batterySymbol)
                     .labelStyle(.titleAndIcon)
             } else {
                 Image(systemName: store.mac?.batterySymbol ?? "battery.100percent")
@@ -106,6 +107,9 @@ struct SettingsView: View {
                     Text("Off").tag(MenuBarItem.off)
                     Text("Icon").tag(MenuBarItem.icon)
                     Text("Battery percentage").tag(MenuBarItem.percent)
+                    Text("Time Remaining").tag(MenuBarItem.time)
+                    Text("Power").tag(MenuBarItem.watts)
+                    Text("Temperature").tag(MenuBarItem.temperature)
                 }
                 Picker("Temperature", selection: $tempUnit) {
                     Text("Celsius (°C)").tag(TemperatureUnit.celsius)
@@ -165,5 +169,17 @@ struct SettingsView: View {
 }
 
 enum MenuBarItem: String {
-    case off, icon, percent
+    case off, icon, percent, time, watts, temperature
+
+    /// nil shows the icon alone. Without a time estimate (e.g. held at a charge limit) the percentage stands in.
+    func text(_ info: BatteryInfo, _ tempUnit: TemperatureUnit) -> String? {
+        let percent = info.chargePercent.map { "\($0) %" } ?? "–"
+        return switch self {
+        case .off, .icon: nil
+        case .percent: percent
+        case .time: info.timeRemaining.map(formatMinutes) ?? percent
+        case .watts: format(watts: info.batteryWatts.map(abs))
+        case .temperature: format(info.temperature, tempUnit)
+        }
+    }
 }

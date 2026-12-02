@@ -41,7 +41,7 @@ Reihenfolge nach Aufwand/Nutzen:
 - [x] F1 Restzeit / Zeit bis voll (`AvgTimeToEmpty`/`AvgTimeToFull`, Fallback aus Leistung und Kapazität) in Übersicht, Details, Menüleiste
 - [x] F2 Warum lädt er nicht? `ChargerData.NotChargingReason`/`SlowChargingReason` lesbar anzeigen (z. B. Ladelimit von macOS 26.4, Temperatur)
 - [x] F3 Weitere Benachrichtigungen: „voll“ bzw. „Ziel-% erreicht, abstecken“, Überhitzung (Schwelle in °C)
-- [ ] F4 Menüleisten-Text wählbar: %, Restzeit, Watt, Temperatur
+- [x] F4 Menüleisten-Text wählbar: %, Restzeit, Watt, Temperatur
 - [ ] F5 Live-Diagramm der laufenden Sitzung (Ladung, Leistung, Temperatur der letzten ~2 h, nur im Speicher)
 - [ ] F6 Gesundheitsprognose: lineare Regression über die History → voraussichtliches Datum für 80 %
 - [ ] F7 Shortcuts (App Intents): Ladung, Gesundheit, Zyklen von Mac/Geräten abfragen
