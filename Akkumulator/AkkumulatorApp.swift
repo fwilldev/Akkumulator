@@ -87,6 +87,8 @@ struct SettingsView: View {
     @AppStorage(Defaults.autoSnapshot) private var autoSnapshot = true
     @AppStorage(Defaults.macAlertThreshold) private var macThreshold = 0
     @AppStorage(Defaults.iosAlertThreshold) private var iosThreshold = 0
+    @AppStorage(Defaults.chargedAlertThreshold) private var chargedThreshold = 0
+    @AppStorage(Defaults.heatAlertThreshold) private var heatThreshold = 0
     @AppStorage(Defaults.menuBarItem) private var menuBarItem = MenuBarItem.off
     @AppStorage(Defaults.temperatureUnit) private var tempUnit = TemperatureUnit.celsius
     @State private var language = Self.appLanguage
@@ -141,6 +143,14 @@ struct SettingsView: View {
             Section("Notifications") {
                 Picker("Mac battery below", selection: $macThreshold) { thresholdOptions }
                 Picker("iPhone/iPad battery below", selection: $iosThreshold) { thresholdOptions }
+                Picker("Charged to", selection: $chargedThreshold) {
+                    Text("Off").tag(0)
+                    ForEach([80, 85, 90, 95, 100], id: \.self) { Text("\($0) %").tag($0) }
+                }
+                Picker("Battery warmer than", selection: $heatThreshold) {
+                    Text("Off").tag(0)
+                    ForEach([35, 38, 40, 42, 45], id: \.self) { Text(format(Double($0), tempUnit)).tag($0) }
+                }
             }
         }
         .formStyle(.grouped)

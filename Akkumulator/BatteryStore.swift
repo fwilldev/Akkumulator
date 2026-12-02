@@ -48,9 +48,11 @@ enum Defaults {
     static let iosAlertThreshold = "iosAlertThreshold"
     static let menuBarItem = "menuBarItem"
     static let temperatureUnit = "temperatureUnit"
+    static let chargedAlertThreshold = "chargedAlertThreshold"
+    static let heatAlertThreshold = "heatAlertThreshold"
 
     static func register() {
-        UserDefaults.standard.register(defaults: [iCloudSync: true, autoSnapshot: true, macAlertThreshold: 0, iosAlertThreshold: 0,
+        UserDefaults.standard.register(defaults: [iCloudSync: true, autoSnapshot: true, macAlertThreshold: 0, iosAlertThreshold: 0, chargedAlertThreshold: 0, heatAlertThreshold: 0,
                                                   temperatureUnit: (Locale.current.measurementSystem == .us ? TemperatureUnit.fahrenheit : .celsius).rawValue])
     }
 }
@@ -163,21 +165,38 @@ enum Defaults {
     }
 
     private func checkAlert(_ info: BatteryInfo) {
-        let threshold = UserDefaults.standard.integer(forKey: info.kind == .mac ? Defaults.macAlertThreshold : Defaults.iosAlertThreshold)
-        guard threshold > 0, let percent = info.chargePercent else { return }
-        if percent > threshold || info.isCharging == true {
-            alerted.remove(info.id)
-        } else if !alerted.contains(info.id) {
-            alerted.insert(info.id)
-            let content = UNMutableNotificationContent()
-            content.title = String(localized: "\(info.name): \(percent) %")
-            content.body = String(localized: "Battery is below \(threshold) %.")
-            content.sound = .default
-            Task {
-                let center = UNUserNotificationCenter.current()
-                _ = try? await center.requestAuthorization(options: [.alert, .sound])
-                try? await center.add(UNNotificationRequest(identifier: "low-\(info.id)", content: content, trigger: nil))
-            }
+        let defaults = UserDefaults.standard
+        let name = info.name
+        if let percent = info.chargePercent {
+            let low = defaults.integer(forKey: info.kind == .mac ? Defaults.macAlertThreshold : Defaults.iosAlertThreshold)
+            alert("low-\(info.id)", when: low > 0 && percent <= low && info.isCharging != true,
+                  String(localized: "\(name): \(percent) %"), String(localized: "Battery is below \(low) %."))
+            let charged = defaults.integer(forKey: Defaults.chargedAlertThreshold)
+            alert("charged-\(info.id)", when: charged > 0 && info.externalConnected == true && (percent >= charged || info.fullyCharged == true),
+                  String(localized: "\(name): \(percent) %"), String(localized: "Charged to \(percent) %. You can unplug it."))
+        }
+        let heat = defaults.integer(forKey: Defaults.heatAlertThreshold)
+        if heat > 0, let temperature = info.temperature {
+            let key = "heat-\(info.id)"
+            let unit = TemperatureUnit(rawValue: defaults.string(forKey: Defaults.temperatureUnit) ?? "") ?? .celsius
+            // 2 °C of hysteresis so a temperature hovering at the threshold doesn't re-alert every refresh.
+            alert(key, when: temperature >= Double(heat) || (alerted.contains(key) && temperature > Double(heat) - 2),
+                  String(localized: "\(name) is getting hot"), String(localized: "Battery temperature is \(format(temperature, unit))."))
+        }
+    }
+
+    /// Posts once when `condition` becomes true; re-arms when it turns false.
+    private func alert(_ key: String, when condition: Bool, _ title: String, _ body: String) {
+        guard condition else { alerted.remove(key); return }
+        guard alerted.insert(key).inserted else { return }
+        let content = UNMutableNotificationContent()
+        content.title = title
+        content.body = body
+        content.sound = .default
+        Task {
+            let center = UNUserNotificationCenter.current()
+            _ = try? await center.requestAuthorization(options: [.alert, .sound])
+            try? await center.add(UNNotificationRequest(identifier: key, content: content, trigger: nil))
         }
     }
 }
