@@ -35,14 +35,17 @@ How it compares with other battery apps (as of October 2026):
 
 ## Features
 
-- Charge, health, cycle count, temperature, voltage, current and power draw of your Mac's battery. Also the power adapter, per-cell voltages, lifetime stats, serial number and manufacture date.
+- Charge, health, cycle count, temperature, voltage, current and power draw of your Mac's battery. Also the power adapter, per-cell voltages, lifetime stats, serial number and manufacture date. It also shows the time remaining or until full, and why the Mac isn't charging (charge limit, too warm).
 - The same readings for iPhones and iPads connected over USB or Wi-Fi. An Apple Watch only reports its charge level.
 - The charge of Bluetooth accessories such as AirPods (left, right and case), keyboards and mice.
 - One snapshot per device and day, or whenever you click the button. History shows up as a chart and a sortable table, and you can export it as CSV.
+- A live chart of charge, power and temperature over the last two hours.
+- A forecast of when the battery's health will drop to 80 %, based on its history.
+- A PDF battery report with health, cycles, capacity and history, handy when you sell a device.
 - History syncs between your Macs through iCloud.
 - Import from coconutBattery `.ccba` exports. Duplicates are skipped; coconutBattery has to be installed.
-- A menu bar item if you want one, with an icon or the current charge.
-- A notification when the Mac or an iOS device drops below a threshold you pick.
+- A menu bar item if you want one, showing an icon, the charge, the time remaining, the power or the temperature.
+- Notifications when the Mac or an iOS device drops below a threshold you pick, when it's charged to a target so you can unplug it, and when the battery gets hot.
 - A raw data view with every IORegistry value the battery reports.
 - Updates itself.
 - Light and Dark Mode.
@@ -98,6 +101,7 @@ Or open `Akkumulator.xcodeproj` and press Run. To build without an Apple develop
 | `MobileDevice.swift` | Loads `MobileDevice.framework`, listens for devices, queries `diagnostics_relay` |
 | `Accessories.swift` | Reads the charge of Bluetooth accessories via IOPowerSources |
 | `CoconutImport.swift` | `.ccba` import |
+| `Report.swift` | Health forecast and PDF report |
 | `BatteryStore.swift` | Live state, refresh (Mac every 10 s, iOS every 60 s), SwiftData model, snapshots, notifications |
 | `ContentView.swift`, `HistoryView.swift`, `MenuBarView.swift` | UI |
 

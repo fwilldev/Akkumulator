@@ -36,14 +36,17 @@ Akkumulatorは、macOS用の無料のオープンソースのバッテリー状�
 
 ## 機能
 
-- Macのバッテリーの充電量、状態、充放電回数、温度、電圧、電流、消費電力。電源アダプタ、セルごとの電圧、累計の統計、シリアル番号、製造日も確認できます。
+- Macのバッテリーの充電量、状態、充放電回数、温度、電圧、電流、消費電力。電源アダプタ、セルごとの電圧、累計の統計、シリアル番号、製造日も確認できます。残り時間やフル充電までの時間、Mac が充電していない理由（充電上限、高温）も表示します。
 - USBまたはWi-Fiで接続したiPhoneとiPadでも同じ情報を確認できます。Apple Watchは充電量のみ報告します。
 - AirPods（左、右、ケース）、キーボード、マウスなどのBluetoothアクセサリのバッテリー残量。
 - デバイスごとに1日1回、またはボタンをクリックするたびにスナップショットを保存します。履歴はグラフと並べ替え可能な表で表示され、CSVとして書き出せます。
+- 過去2時間の充電量、電力、温度のライブグラフ。
+- 履歴をもとに、バッテリーの状態が80 %まで下がる時期を予測します。
+- 状態、充放電回数、容量、履歴をまとめたPDFのバッテリーレポート。デバイスを売るときに便利です。
 - 履歴はiCloudを通じてMac間で同期されます。
 - coconutBatteryの`.ccba`書き出しファイルから読み込めます。重複は無視されます。coconutBatteryがインストールされている必要があります。
-- 必要に応じて使えるメニューバー項目。アイコンまたは現在の充電量を表示します。
-- MacまたはiOSデバイスのバッテリーが指定したしきい値を下回ると通知します。
+- 必要ならメニューバー項目を表示。アイコン、充電量、残り時間、電力、温度から選べます。
+- Mac や iOS デバイスが設定したしきい値を下回ったとき、目標まで充電されて電源を外せるとき、バッテリーが高温になったときに通知します。
 - バッテリーが報告するすべてのIORegistryの値を表示する生データ表示。
 - 自動的にアップデートされます。
 - ライトモードとダークモード。
@@ -99,6 +102,7 @@ xcodebuild -project Akkumulator.xcodeproj -scheme Akkumulator -derivedDataPath b
 | `MobileDevice.swift` | `MobileDevice.framework`を読み込み、デバイスを監視し、`diagnostics_relay`に問い合わせる |
 | `Accessories.swift` | IOPowerSources経由でBluetoothアクセサリのバッテリー残量を読み取る |
 | `CoconutImport.swift` | `.ccba`の読み込み |
+| `Report.swift` | 状態の予測とPDFレポート |
 | `BatteryStore.swift` | ライブ状態、更新（Macは10秒ごと、iOSは60秒ごと）、SwiftDataモデル、スナップショット、通知 |
 | `ContentView.swift`, `HistoryView.swift`, `MenuBarView.swift` | UI |
 

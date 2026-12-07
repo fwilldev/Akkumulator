@@ -36,14 +36,17 @@ Akkumulator 是一款免费、开源的 macOS 电池健康应用。它能告诉�
 
 ## 功能
 
-- 显示 Mac 电池的电量、健康度、循环计数、温度、电压、电流和功率，还包括电源适配器、各电芯电压、生命周期统计、序列号和生产日期。
+- 显示 Mac 电池的电量、健康度、循环计数、温度、电压、电流和功率，还包括电源适配器、各电芯电压、生命周期统计、序列号和生产日期。还会显示剩余时间或充满所需时间，以及 Mac 为什么没在充电（充电上限、温度过高）。
 - 通过 USB 或 Wi-Fi 连接的 iPhone 和 iPad 可读取同样的数据。Apple Watch 只会报告电量。
 - 蓝牙配件的电量，例如 AirPods（左耳、右耳和充电盒）、键盘和鼠标。
 - 每台设备每天保存一份快照，也可随时点按按钮保存。历史记录以图表和可排序的表格显示，并可导出为 CSV。
+- 实时图表，显示过去两小时的电量、功率和温度。
+- 根据历史记录预测电池健康度何时降到 80 %。
+- PDF 电池报告，包含健康度、循环次数、容量和历史记录，出售设备时很方便。
 - 历史记录通过 iCloud 在你的各台 Mac 之间同步。
 - 可导入 coconutBattery 的 `.ccba` 导出文件。重复项会被跳过；需要已安装 coconutBattery。
-- 可选的菜单栏项目，显示图标或当前电量。
-- 当 Mac 或 iOS 设备的电量低于你设定的阈值时发出通知。
+- 可选的菜单栏项目，显示图标、电量、剩余时间、功率或温度。
+- 当 Mac 或 iOS 设备低于你设定的阈值、充到目标电量可以拔掉电源、或电池温度过高时发送通知。
 - 原始数据视图，列出电池报告的所有 IORegistry 值。
 - 自动更新。
 - 支持浅色和深色模式。
@@ -99,6 +102,7 @@ xcodebuild -project Akkumulator.xcodeproj -scheme Akkumulator -derivedDataPath b
 | `MobileDevice.swift` | 加载 `MobileDevice.framework`，监听设备，查询 `diagnostics_relay` |
 | `Accessories.swift` | 通过 IOPowerSources 读取蓝牙配件的电量 |
 | `CoconutImport.swift` | `.ccba` 导入 |
+| `Report.swift` | 健康度预测和 PDF 报告 |
 | `BatteryStore.swift` | 实时状态、刷新（Mac 每 10 秒，iOS 每 60 秒）、SwiftData 模型、快照、通知 |
 | `ContentView.swift`, `HistoryView.swift`, `MenuBarView.swift` | 界面 |
 

@@ -35,14 +35,17 @@ Como ele se compara a outros apps de bateria (em outubro de 2026):
 
 ## Recursos
 
-- Carga, saúde, contagem de ciclos, temperatura, tensão, corrente e consumo de energia da bateria do seu Mac. Também o adaptador de energia, as tensões de cada célula, estatísticas de vida útil, número de série e data de fabricação.
+- Carga, saúde, contagem de ciclos, temperatura, tensão, corrente e consumo de energia da bateria do seu Mac. Também o adaptador de energia, as tensões de cada célula, estatísticas de vida útil, número de série e data de fabricação. Também o tempo restante ou até a carga completa, e por que o Mac não está carregando (limite de carga, quente demais).
 - As mesmas leituras para iPhones e iPads conectados por USB ou Wi-Fi. Um Apple Watch informa apenas o nível de carga.
 - A carga de acessórios Bluetooth como AirPods (esquerdo, direito e estojo), teclados e mouses.
 - Um instantâneo por dispositivo por dia, ou sempre que você clicar no botão. O histórico aparece como gráfico e como tabela ordenável, e você pode exportá-lo em CSV.
+- Um gráfico ao vivo de carga, potência e temperatura das últimas duas horas.
+- Uma previsão de quando a saúde da bateria vai cair para 80 %, com base no histórico.
+- Um relatório da bateria em PDF com saúde, ciclos, capacidade e histórico, útil para vender um aparelho.
 - O histórico é sincronizado entre os seus Macs pelo iCloud.
 - Importação de exportações `.ccba` do coconutBattery. Duplicatas são ignoradas; o coconutBattery precisa estar instalado.
-- Um item na barra de menus, se você quiser, com um ícone ou a carga atual.
-- Uma notificação quando o Mac ou um dispositivo iOS cair abaixo de um limite que você escolher.
+- Um item na barra de menus, se você quiser, com um ícone, a carga, o tempo restante, a potência ou a temperatura.
+- Notificações quando o Mac ou um aparelho iOS fica abaixo de um limite que você escolhe, quando carrega até uma meta e você pode desconectar, e quando a bateria esquenta.
 - Uma tela de dados brutos com todos os valores do IORegistry que a bateria informa.
 - Atualiza-se sozinho.
 - Modo Claro e Escuro.
@@ -98,6 +101,7 @@ Ou abra o `Akkumulator.xcodeproj` e clique em Run. Para compilar sem uma conta d
 | `MobileDevice.swift` | Carrega o `MobileDevice.framework`, detecta dispositivos, consulta o `diagnostics_relay` |
 | `Accessories.swift` | Lê a carga dos acessórios Bluetooth via IOPowerSources |
 | `CoconutImport.swift` | Importação `.ccba` |
+| `Report.swift` | Previsão de saúde e relatório PDF |
 | `BatteryStore.swift` | Estado ao vivo, atualização (Mac a cada 10 s, iOS a cada 60 s), modelo SwiftData, instantâneos, notificações |
 | `ContentView.swift`, `HistoryView.swift`, `MenuBarView.swift` | Interface |
 

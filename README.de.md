@@ -35,14 +35,17 @@ Der Vergleich mit anderen Akku-Apps (Stand Oktober 2026):
 
 ## Funktionen
 
-- Ladung, Zustand, Ladezyklen, Temperatur, Spannung, Strom und Leistungsaufnahme des Mac-Akkus. Dazu Netzteil, Spannung der einzelnen Zellen, Lebensdauerwerte, Seriennummer und Herstellungsdatum.
+- Ladung, Zustand, Ladezyklen, Temperatur, Spannung, Strom und Leistungsaufnahme des Mac-Akkus. Dazu Netzteil, Spannung der einzelnen Zellen, Lebensdauerwerte, Seriennummer und Herstellungsdatum. Außerdem die Restzeit bzw. die Zeit bis voll und warum der Mac gerade nicht lädt (Ladelimit, zu warm).
 - Dieselben Werte für iPhones und iPads, die per USB oder WLAN verbunden sind. Eine Apple Watch meldet nur ihren Ladestand.
 - Der Ladestand von Bluetooth-Zubehör wie AirPods (links, rechts und Case), Tastaturen und Mäusen.
 - Ein Snapshot pro Gerät und Tag, oder jederzeit per Klick auf die Schaltfläche. Der Verlauf erscheint als Diagramm und als sortierbare Tabelle und lässt sich als CSV exportieren.
+- Ein Live-Diagramm von Ladung, Leistung und Temperatur der letzten zwei Stunden.
+- Eine Prognose, wann der Akkuzustand auf 80 % fällt, berechnet aus dem Verlauf.
+- Ein Akkubericht als PDF mit Zustand, Zyklen, Kapazität und Verlauf, praktisch beim Verkauf eines Geräts.
 - Der Verlauf wird über iCloud zwischen deinen Macs synchronisiert.
 - Import aus `.ccba`-Exporten von coconutBattery. Duplikate werden übersprungen; coconutBattery muss installiert sein.
-- Auf Wunsch ein Menüleistensymbol, mit Icon oder aktuellem Ladestand.
-- Eine Mitteilung, wenn der Mac oder ein iOS-Gerät unter eine selbst gewählte Schwelle fällt.
+- Auf Wunsch ein Menüleistensymbol mit Icon, Ladestand, Restzeit, Leistung oder Temperatur.
+- Mitteilungen, wenn der Mac oder ein iOS-Gerät unter eine selbst gewählte Schwelle fällt, wenn er bis zu einem Zielwert geladen ist und du abstecken kannst, und wenn der Akku zu warm wird.
 - Eine Rohdatenansicht mit allen IORegistry-Werten, die der Akku meldet.
 - Aktualisiert sich selbst.
 - Heller und dunkler Modus.
@@ -98,6 +101,7 @@ Oder `Akkumulator.xcodeproj` öffnen und auf Run klicken. Um ohne Apple-Entwickl
 | `MobileDevice.swift` | Lädt `MobileDevice.framework`, erkennt Geräte, fragt `diagnostics_relay` ab |
 | `Accessories.swift` | Liest den Ladestand von Bluetooth-Zubehör über IOPowerSources |
 | `CoconutImport.swift` | `.ccba`-Import |
+| `Report.swift` | Zustandsprognose und PDF-Bericht |
 | `BatteryStore.swift` | Live-Zustand, Aktualisierung (Mac alle 10 s, iOS alle 60 s), SwiftData-Modell, Snapshots, Mitteilungen |
 | `ContentView.swift`, `HistoryView.swift`, `MenuBarView.swift` | UI |
 

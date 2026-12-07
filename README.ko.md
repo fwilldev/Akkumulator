@@ -36,14 +36,17 @@ Akkumulator는 macOS용 무료 오픈 소스 배터리 성능 상태 앱입니�
 
 ## 기능
 
-- Mac 배터리의 충전량, 성능 상태, 사이클 수, 온도, 전압, 전류, 전력 사용량. 전원 어댑터, 셀별 전압, 전체 수명 통계, 일련번호, 제조일도 확인할 수 있습니다.
+- Mac 배터리의 충전량, 성능 상태, 사이클 수, 온도, 전압, 전류, 전력 사용량. 전원 어댑터, 셀별 전압, 전체 수명 통계, 일련번호, 제조일도 확인할 수 있습니다. 남은 시간이나 완충까지 남은 시간, 그리고 Mac이 충전하지 않는 이유(충전 한도, 과열)도 보여 줍니다.
 - USB 또는 Wi-Fi로 연결된 iPhone과 iPad도 같은 정보를 확인할 수 있습니다. Apple Watch는 충전량만 보고합니다.
 - AirPods(왼쪽, 오른쪽, 케이스), 키보드, 마우스 등 Bluetooth 액세서리의 충전량.
 - 기기당 하루에 한 번, 또는 버튼을 누를 때마다 스냅샷을 저장합니다. 기록은 차트와 정렬 가능한 표로 표시되며 CSV로 내보낼 수 있습니다.
+- 최근 2시간의 충전량, 전력, 온도를 보여 주는 실시간 차트.
+- 기록을 바탕으로 배터리 상태가 언제 80 %까지 떨어질지 예측합니다.
+- 상태, 사이클, 용량, 기록이 담긴 PDF 배터리 보고서. 기기를 팔 때 유용합니다.
 - 기록은 iCloud를 통해 Mac 간에 동기화됩니다.
 - coconutBattery의 `.ccba` 내보내기 파일에서 가져올 수 있습니다. 중복 항목은 건너뛰며, coconutBattery가 설치되어 있어야 합니다.
-- 원하면 사용할 수 있는 메뉴 막대 항목. 아이콘 또는 현재 충전량을 표시합니다.
-- Mac 또는 iOS 기기의 배터리가 지정한 기준값 아래로 떨어지면 알림을 보냅니다.
+- 원하면 메뉴 막대 항목으로 아이콘, 충전량, 남은 시간, 전력 또는 온도를 표시합니다.
+- Mac이나 iOS 기기가 정한 기준 아래로 떨어질 때, 목표치까지 충전되어 전원을 분리해도 될 때, 배터리가 뜨거워질 때 알림을 보냅니다.
 - 배터리가 보고하는 모든 IORegistry 값을 보여 주는 원시 데이터 보기.
 - 스스로 업데이트됩니다.
 - 라이트 모드와 다크 모드.
@@ -99,6 +102,7 @@ xcodebuild -project Akkumulator.xcodeproj -scheme Akkumulator -derivedDataPath b
 | `MobileDevice.swift` | `MobileDevice.framework` 로드, 기기 감지, `diagnostics_relay` 조회 |
 | `Accessories.swift` | IOPowerSources로 Bluetooth 액세서리의 충전량을 읽음 |
 | `CoconutImport.swift` | `.ccba` 가져오기 |
+| `Report.swift` | 상태 예측과 PDF 보고서 |
 | `BatteryStore.swift` | 실시간 상태, 새로 고침(Mac은 10초, iOS는 60초마다), SwiftData 모델, 스냅샷, 알림 |
 | `ContentView.swift`, `HistoryView.swift`, `MenuBarView.swift` | UI |
 
