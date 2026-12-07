@@ -53,7 +53,7 @@ Reihenfolge nach Aufwand/Nutzen:
 - [ ] F9d Zuverlässigkeit: Limit im Schlaf halten (Sleep-Assertion/Wake), Helper sauber deinstallieren, Laden bei Beenden wieder freigeben
 
 ### Vertrieb
-- [ ] R1 DMG aufwerten: Fenster mit Hintergrundbild und Pfeil „in Programme ziehen“, feste Icon-Positionen (DMG selbst gibt es schon via `scripts/release.sh`, signiert + notarisiert)
+- [—] R1 DMG aufwerten: verworfen (02.12.2026). Finder-AppleScript scheitert am Tab-Modus, dmgbuild (PyPI) nicht gewünscht. DMG bleibt schlicht.
 - [ ] R2 Homebrew: eigener Tap `fwilldev/homebrew-tap` mit Cask `akkumulator` (`auto_updates true` wegen Sparkle, `depends_on arch: :arm64`, `macos: ">= :sequoia"`, `zap` für Application Support/Prefs). Offizielles `homebrew/cask` erst ab genug Bekanntheit (Selbsteinreichung braucht ~75 Sterne, aktuell 4)
 - [ ] R3 `release.sh` aktualisiert den Cask automatisch (Version + sha256, Commit + Push in den Tap); README: `brew install --cask fwilldev/tap/akkumulator`
 
